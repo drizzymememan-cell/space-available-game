@@ -1,0 +1,166 @@
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let started = false;
+let time = 0;
+let roadOffset = 0;
+
+const thoughtsBox = document.getElementById("thoughts");
+const dialogueBox = document.getElementById("dialogue");
+const title = document.getElementById("title");
+const subtitle = document.getElementById("subtitle");
+
+// TEXT SYSTEM
+function showThought(text, duration = 4000) {
+    thoughtsBox.innerText = text;
+    thoughtsBox.style.opacity = 1;
+
+    setTimeout(() => {
+        thoughtsBox.style.opacity = 0;
+    }, duration);
+}
+
+function showDialogue(text, duration = 3000) {
+    dialogueBox.innerText = text;
+    dialogueBox.style.opacity = 1;
+
+    setTimeout(() => {
+        dialogueBox.style.opacity = 0;
+    }, duration);
+}
+
+// START GAME
+document.addEventListener("keydown", () => {
+    if (!started) {
+        started = true;
+        title.style.display = "none";
+        subtitle.style.display = "none";
+
+        introSequence();
+    }
+});
+
+// INTRO STORY
+function introSequence() {
+    setTimeout(() => showThought("Another late night..."), 1000);
+    setTimeout(() => showThought("Bills stacking up again."), 5000);
+    setTimeout(() => showThought("Two kids... no backup plan."), 9000);
+    setTimeout(() => showDialogue("...I just need one break."), 13000);
+    setTimeout(() => showThought("There’s gotta be something out there."), 17000);
+    setTimeout(() => triggerSignEvent(), 21000);
+}
+
+// SIGN EVENT
+function triggerSignEvent() {
+    showThought("...What is that?");
+    setTimeout(() => showDialogue("Space Available?"), 3000);
+    setTimeout(() => showThought("786-086-5258..."), 6000);
+    setTimeout(() => showThought("This feels wrong."), 9000);
+    setTimeout(() => showDialogue("...But what if it works?"), 12000);
+    setTimeout(() => glitchScreen(), 15000);
+}
+
+// GLITCH EFFECT
+function glitchScreen() {
+    document.body.classList.add("glitch");
+
+    setTimeout(() => {
+        document.body.classList.remove("glitch");
+        showThought("You shouldn't have looked.");
+    }, 2000);
+}
+
+// DRAW ROAD
+function drawRoad() {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < 20; i++) {
+        let y = (i * 40 + roadOffset) % canvas.height;
+
+        let perspective = y / canvas.height;
+        let roadWidth = 50 + perspective * 300;
+
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2, y);
+        ctx.lineTo(canvas.width / 2, y + 20);
+        ctx.stroke();
+    }
+
+    roadOffset += 4;
+}
+
+// 🌫️ FOG LAYERS
+function drawFog() {
+    for (let i = 0; i < 5; i++) {
+        let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+
+        gradient.addColorStop(0, "rgba(0,0,0,0)");
+        gradient.addColorStop(1, `rgba(200,200,200,${0.05 + i * 0.03})`);
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+}
+
+// 🔦 HEADLIGHT EFFECT
+function drawHeadlights() {
+    let flicker = Math.random() * 0.05;
+
+    let gradient = ctx.createRadialGradient(
+        canvas.width / 2,
+        canvas.height * 0.7,
+        50,
+        canvas.width / 2,
+        canvas.height * 0.7,
+        canvas.height * 0.9
+    );
+
+    gradient.addColorStop(0, `rgba(255,255,200,${0.25 + flicker})`);
+    gradient.addColorStop(0.4, `rgba(255,255,180,${0.15 + flicker})`);
+    gradient.addColorStop(1, "rgba(0,0,0,0.95)");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+// 🌑 DARK VIGNETTE
+function drawVignette() {
+    let gradient = ctx.createRadialGradient(
+        canvas.width / 2,
+        canvas.height / 2,
+        canvas.height * 0.2,
+        canvas.width / 2,
+        canvas.height / 2,
+        canvas.height
+    );
+
+    gradient.addColorStop(0, "rgba(0,0,0,0)");
+    gradient.addColorStop(1, "rgba(0,0,0,0.9)");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+// MAIN LOOP
+function gameLoop() {
+    if (started) {
+        drawRoad();
+        drawFog();        // 🌫️ adds atmosphere
+        drawHeadlights(); // 🔦 limits vision
+        drawVignette();   // 🌑 closes edges
+        time++;
+    }
+
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
